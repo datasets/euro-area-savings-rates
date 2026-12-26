@@ -1,0 +1,621 @@
+{
+  "name": "euro-area-savings-rates",
+  "title": "Euro Area Savings Rates by Country, Monthly",
+  "description": "Savers in the euro area got 2.5% on new deposits of up to a year in October 2026, the most in almost two years, but 0.3% on easy-access money. Italy paid 3.1% and Slovenia 0.8%. Bank savings rates in every euro area country, by month since 2003.",
+  "keywords": [
+    "euro area savings rates",
+    "deposit interest rates by country",
+    "fixed-term deposit rates",
+    "bank interest rates Europe",
+    "ECB deposit rate",
+    "savings account interest",
+    "MIR statistics"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "title": "DataHub's compilation is CC BY 4.0. The ECB's figures may be reused free of charge, commercially too, if the source is quoted (\"Source: ECB statistics.\") and the figures are not modified"
+    }
+  ],
+  "sources": [
+    {
+      "title": "European Central Bank: MFI interest rate statistics (MIR)",
+      "path": "https://data.ecb.europa.eu/data/datasets/MIR"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 130,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": [
+            "month",
+            "country_code"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Average interest rates on household savings, by euro area country and month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, or Euro area for the average of all members."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code; U2 is the ECB's code for the euro area."
+          },
+          {
+            "name": "easy_access_pct",
+            "type": "number",
+            "description": "Average rate on money households can take out at any time, % a year. Includes current accounts as well as savings accounts."
+          },
+          {
+            "name": "fixed_up_to_1_year_pct",
+            "type": "number",
+            "description": "Average rate on new deposits households lock away for up to one year, % a year. Blank if the ECB gives no figure."
+          },
+          {
+            "name": "notice_up_to_3_months_pct",
+            "type": "number",
+            "description": "Average rate on household savings that need up to three months' notice, % a year. Blank if the ECB gives no figure; not every country has such accounts."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "countries",
+      "title": "Savers got 3.1% on a new one-year deposit in Italy in October 2026, and under 1% in Slovenia",
+      "description": "Average rate on new household deposits fixed for up to one year, % a year, October 2026.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 470,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day == datum.last"
+          },
+          {
+            "filter": "isValid(datum.fixed_up_to_1_year_pct) && datum.fixed_up_to_1_year_pct !== ''"
+          },
+          {
+            "calculate": "toNumber(datum.fixed_up_to_1_year_pct)",
+            "as": "v"
+          },
+          {
+            "calculate": "toNumber(datum.easy_access_pct)",
+            "as": "e"
+          },
+          {
+            "calculate": "datum.country_code == 'U2'",
+            "as": "avg"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": {
+                  "field": "v",
+                  "op": "max",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 220,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 4,
+                  "format": "d"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    3.6
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.avg",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Fixed for up to a year, %",
+                  "format": ".2f"
+                },
+                {
+                  "field": "e",
+                  "type": "quantitative",
+                  "title": "Easy access, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": {
+                  "field": "v",
+                  "op": "max",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 220,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 4,
+                  "format": "d"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    3.6
+                  ]
+                }
+              },
+              "text": {
+                "field": "v",
+                "type": "quantitative",
+                "format": ".1f"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "euro-area",
+      "title": "Fixed savings pay 2.5% in the euro area. Easy-access money still earns 0.3%",
+      "description": "Average rates banks paid households, % a year, January 2003 to October 2026. Easy access includes current accounts.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.country_code == 'U2'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.easy_access_pct) && datum.easy_access_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.easy_access_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Easy access, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.fixed_up_to_1_year_pct) && datum.fixed_up_to_1_year_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.fixed_up_to_1_year_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Fixed for up to a year, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2015-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.fixed_up_to_1_year_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Fixed for up to a year'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": -20,
+              "dy": -30
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2005-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.easy_access_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Easy access'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 6,
+              "dy": 18
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.fixed_up_to_1_year_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.1f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.easy_access_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.1f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
