@@ -4,7 +4,7 @@ url: https://datahub.io/core/euro-area-savings-rates
 image: chart.png
 alt: Bar chart of average rates on new household deposits of up to one year, October 2026. Italy is highest at 3.15%, then Finland, France and Latvia; the euro area average is 2.5%; Slovenia is lowest at 0.8%. Source, ECB statistics.
 utm_campaign: euro_area_savings_rates
-factcheck: independent agent, 26 December 2026
+factcheck: independent agent, 26 December 2026; all points fixed
 ---
 
 # Promotion pack: euro-area-savings-rates

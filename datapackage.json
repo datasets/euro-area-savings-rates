@@ -84,7 +84,7 @@
           {
             "name": "notice_up_to_3_months_pct",
             "type": "number",
-            "description": "Average rate on household savings that need up to three months' notice, % a year. Blank if the ECB gives no figure; not every country has such accounts."
+            "description": "Average rate on savings accounts that need up to three months' notice, or that can be emptied at once but with a penalty or limits, % a year. Includes companies' accounts of this kind. Blank if the ECB gives no figure; not every country has such accounts."
           }
         ]
       }
@@ -121,7 +121,7 @@
             ]
           },
           {
-            "filter": "datum.day == datum.last"
+            "filter": "datum.day == '2026-10-01'"
           },
           {
             "filter": "isValid(datum.fixed_up_to_1_year_pct) && datum.fixed_up_to_1_year_pct !== ''"
@@ -262,8 +262,8 @@
     },
     {
       "name": "euro-area",
-      "title": "Fixed savings pay 2.5% in the euro area. Easy-access money still earns 0.3%",
-      "description": "Average rates banks paid households, % a year, January 2003 to October 2026. Easy access includes current accounts.",
+      "title": "Fixed savings paid 2.5% in the euro area in October 2026. Easy-access money still earned 0.3%",
+      "description": "Average rates banks paid households, % a year, by month since January 2003. Easy access includes current accounts.",
       "resources": [
         "monthly"
       ],
@@ -477,8 +477,8 @@
               "fontWeight": 600,
               "color": "#6b7280",
               "align": "center",
-              "dx": 18,
-              "dy": 18
+              "dx": 14,
+              "dy": 26
             },
             "encoding": {
               "x": {

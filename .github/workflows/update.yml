@@ -9,7 +9,7 @@
 name: update
 on:
   schedule:
-    - cron: "43 10 1-6,12,20 * *"   # 1st to 6th, 12th and 20th of each month, 10:43 UTC; the ECB publishes at 10:00 Frankfurt time in the first days of the month
+    - cron: "43 10 1-8,12,20 * *"   # 1st to 8th, 12th and 20th of each month, 10:43 UTC; the ECB publishes at 10:00 Frankfurt time in the first days of the month
   workflow_dispatch:
 permissions:
   contents: write
