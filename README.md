@@ -2,7 +2,7 @@ Savers in the euro area got 2.5% on new deposits fixed for up to a year in Octob
 
 ## What stands out
 
-- **Where you live matters.** New fixed deposits paid 3.1% in Italy and 0.8% in Slovenia. Greece, Bulgaria, Croatia and Cyprus were also under 2%.
+- **Where you live matters.** New fixed deposits paid 3.15% in Italy and 0.8% in Slovenia. Greece, Bulgaria, Croatia and Cyprus were also under 2%.
 - **Rates are rising again.** The average was 1.8% in October 2025. The European Central Bank raised its own rate from 2% to 2.25% in June 2026 and to 2.5% in September. It went to 2.75% on 23 December, too late for these figures.
 - **They are still below the last peak**, 3.3% in November 2023, and far below 2008, when they reached 4.8%.
 - **Easy-access money barely moves.** It has not paid more than 0.4% on average since 2015.
